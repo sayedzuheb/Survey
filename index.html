@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Quiet Check-In — Confidential Mental Health Self-Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F1F0EA;
+    --card:#FFFFFF;
+    --ink:#22302B;
+    --ink-soft:#5B6961;
+    --teal:#3E6259;
+    --teal-dark:#2A4A42;
+    --teal-pale:#E4ECE8;
+    --plum:#8C5A73;
+    --plum-pale:#F3E7EC;
+    --line:#DEDAD0;
+    --warn:#B4703A;
+    --warn-pale:#FBEEE3;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:48px 20px 80px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--teal-dark);
+    display:flex;align-items:center;gap:8px;
+    margin-bottom:14px;
+  }
+  .pulse{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--teal);
+    animation:breathe 3.2s ease-in-out infinite;
+    flex-shrink:0;
+  }
+  @keyframes breathe{
+    0%,100%{transform:scale(1);opacity:.6;}
+    50%{transform:scale(1.6);opacity:1;}
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:clamp(28px,5vw,40px);
+    line-height:1.15;
+    margin:0 0 16px;
+    letter-spacing:-.01em;
+  }
+  .lede{font-size:16px;line-height:1.6;color:var(--ink-soft);margin:0 0 28px;max-width:56ch;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px;
+    margin-bottom:20px;
+  }
+  .privacy{
+    display:flex;gap:14px;align-items:flex-start;
+    background:var(--teal-pale);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    margin-bottom:28px;
+  }
+  .privacy svg{flex-shrink:0;margin-top:2px;}
+  .privacy p{margin:0;font-size:14px;line-height:1.55;color:var(--teal-dark);}
+  .privacy strong{color:var(--ink);}
+  button.primary{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    color:#fff;
+    background:var(--teal);
+    border:none;
+    border-radius:999px;
+    padding:14px 30px;
+    cursor:pointer;
+    transition:background .15s ease, transform .1s ease;
+  }
+  button.primary:hover{background:var(--teal-dark);}
+  button.primary:active{transform:scale(.98);}
+  button.primary:focus-visible, button.ghost:focus-visible, .step:focus-visible{
+    outline:3px solid var(--plum);outline-offset:2px;
+  }
+  button.ghost{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    color:var(--ink-soft);
+    background:transparent;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:12px 24px;
+    cursor:pointer;
+  }
+  button.ghost:hover{border-color:var(--teal);color:var(--teal-dark);}
+  button:disabled{opacity:.4;cursor:not-allowed;}
+
+  /* progress */
+  .progress-track{
+    height:4px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:8px;
+  }
+  .progress-fill{height:100%;background:var(--teal);border-radius:99px;transition:width .3s ease;}
+  .progress-label{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);
+    display:flex;justify-content:space-between;margin-bottom:32px;
+  }
+
+  /* question */
+  .q-part{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--plum);margin-bottom:10px;
+  }
+  .q-text{font-family:'Fraunces',serif;font-size:22px;line-height:1.4;font-weight:500;margin:0 0 28px;}
+  .scale{display:flex;flex-direction:column;gap:10px;}
+  .step{
+    display:flex;align-items:center;gap:14px;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+    cursor:pointer;
+    background:#fff;
+    transition:border-color .12s ease, background .12s ease;
+    text-align:left;
+    width:100%;
+    font-family:'Inter',sans-serif;
+  }
+  .step:hover{border-color:var(--teal);}
+  .step.selected{border-color:var(--teal);background:var(--teal-pale);}
+  .step .dot{
+    width:16px;height:16px;border-radius:50%;
+    border:2px solid var(--line);
+    flex-shrink:0;
+    position:relative;
+  }
+  .step.selected .dot{border-color:var(--teal);}
+  .step.selected .dot::after{
+    content:'';position:absolute;inset:3px;border-radius:50%;background:var(--teal);
+  }
+  .step .label{font-size:15px;color:var(--ink);}
+  .step .num{
+    margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);
+  }
+  .nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:28px;}
+
+  .crisis-note{
+    background:var(--warn-pale);border:1px solid #E2C4A8;border-radius:12px;
+    padding:16px 18px;margin-top:20px;font-size:14px;line-height:1.55;color:#6B4525;
+  }
+  .crisis-note strong{color:var(--warn);}
+
+  /* results */
+  .result-block{margin-bottom:24px;}
+  .result-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+  .result-title{font-family:'Fraunces',serif;font-size:19px;font-weight:500;}
+  .result-score{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink-soft);}
+  .band-track{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 10px;position:relative;}
+  .band-fill{height:100%;border-radius:99px;}
+  .band-text{font-size:14px;color:var(--ink-soft);line-height:1.5;}
+  .resources{
+    background:var(--teal-dark);color:#F1F0EA;border-radius:var(--radius);padding:28px;margin-top:8px;
+  }
+  .resources h3{font-family:'Fraunces',serif;font-weight:500;margin:0 0 12px;font-size:19px;color:#fff;}
+  .resources p, .resources li{font-size:14px;line-height:1.6;color:#D9E2DD;}
+  .resources a{color:#fff;}
+  .resources ul{margin:0;padding-left:18px;}
+  .footer-note{font-size:12px;color:var(--ink-soft);text-align:center;margin-top:40px;line-height:1.6;}
+
+  @media (max-width:480px){
+    .card{padding:20px;}
+    .q-text{font-size:19px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .pulse{animation:none;}
+    *{transition:none !important;}
+  }
+
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- INTRO SCREEN -->
+  <div id="screen-intro">
+    <div class="eyebrow"><span class="pulse"></span> Confidential · Self-Paced · Takes ~5 minutes</div>
+    <h1>A quiet check-in.</h1>
+    <p class="lede">Sixteen questions covering mood and anxiety over the last two weeks. Answer honestly — there's no right answer, and nothing here is shared or scored by anyone but you.</p>
+
+    <div class="privacy">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 1L3 4v5c0 4.5 3 7.7 7 9 4-1.3 7-4.5 7-9V4l-7-3z" stroke="#3E6259" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 10l2 2 4-4" stroke="#3E6259" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p><strong>This runs entirely in your browser.</strong> Nothing you enter is sent anywhere, stored, or visible to anyone else — including whoever shared this link with you. This is a screening tool, not a diagnosis. If anything here concerns you, the results screen has real next steps.</p>
+    </div>
+
+    <button class="primary" onclick="startTest()">Begin the check-in →</button>
+  </div>
+
+  <!-- QUESTION SCREEN -->
+  <div id="screen-quiz" hidden>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="progress-label"><span id="progress-text">Question 1 of 16</span><span id="progress-part">Part A · Mood</span></div>
+
+    <div class="card">
+      <div class="q-part" id="q-instruction">Over the last 2 weeks, how often have you been bothered by:</div>
+      <p class="q-text" id="q-text">—</p>
+      <div class="scale" id="q-scale"></div>
+      <div id="crisis-note-slot"></div>
+    </div>
+
+    <div class="nav-row">
+      <button class="ghost" id="btn-back" onclick="goBack()">← Back</button>
+      <button class="ghost" onclick="goStart()">Restart</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="screen-results" hidden>
+    <div class="eyebrow"><span class="pulse"></span> Your results — visible only to you</div>
+    <h1>Here's where things stand.</h1>
+    <p class="lede">These are screening scores, not a diagnosis. Think of them as a prompt for reflection — and, where relevant, a nudge to talk to someone.</p>
+
+    <div class="card">
+      <div class="result-block">
+        <div class="result-head">
+          <span class="result-title">Mood (PHQ-9)</span>
+          <span class="result-score" id="phq-score">0 / 27</span>
+        </div>
+        <div class="band-track"><div class="band-fill" id="phq-band-fill"></div></div>
+        <p class="band-text" id="phq-band-text"></p>
+      </div>
+      <div class="result-block" style="margin-bottom:0;">
+        <div class="result-head">
+          <span class="result-title">Anxiety (GAD-7)</span>
+          <span class="result-score" id="gad-score">0 / 21</span>
+        </div>
+        <div class="band-track"><div class="band-fill" id="gad-band-fill"></div></div>
+        <p class="band-text" id="gad-band-text"></p>
+      </div>
+    </div>
+
+    <div id="results-crisis" hidden class="crisis-note" style="margin-bottom:20px;">
+      <strong>One flag from your answers:</strong> you indicated some thoughts of self-harm or feeling better off not here. Please reach out to a professional or a helpline soon — regardless of your total scores. You don't need to wait for things to feel "bad enough."
+    </div>
+
+    <div class="resources">
+      <h3>If you'd like to talk to someone</h3>
+      <ul>
+        <li><strong>India — Tele-MANAS:</strong> 14416 or 1-800-891-4416, free & confidential, 24×7</li>
+        <li>Your organization's Employee Assistance Program (EAP), if available — ask HR</li>
+        <li>A doctor or licensed counselor, the same way you'd see one for any other health concern</li>
+      </ul>
+      <p style="margin-top:14px;">Scoring above the mild range on either scale is common and manageable — the point of this check-in is simply to notice it sooner rather than later.</p>
+    </div>
+
+    <div style="text-align:center;margin-top:28px;">
+      <button class="ghost" onclick="goStart()">Take it again</button>
+    </div>
+
+    <p class="footer-note">Built on the PHQ-9 and GAD-7 — validated, publicly available screening instruments used in clinical and workplace wellness settings worldwide. This tool does not collect, transmit, or store any responses.</p>
+  </div>
+
+</div>
+
+<script>
+const PHQ9 = [
+  "Little interest or pleasure in doing things",
+  "Feeling down, depressed, or hopeless",
+  "Trouble falling or staying asleep, or sleeping too much",
+  "Feeling tired or having little energy",
+  "Poor appetite or overeating",
+  "Feeling bad about yourself — or that you're a failure, or have let yourself or your family down",
+  "Trouble concentrating on things, like reading or work tasks",
+  "Moving or speaking noticeably slowly, or the opposite — being fidgety or restless",
+  "Thoughts that you would be better off dead, or of hurting yourself in some way"
+];
+const GAD7 = [
+  "Feeling nervous, anxious, or on edge",
+  "Not being able to stop or control worrying",
+  "Worrying too much about different things",
+  "Trouble relaxing",
+  "Being so restless that it's hard to sit still",
+  "Becoming easily annoyed or irritable",
+  "Feeling afraid, as if something awful might happen"
+];
+const OPTIONS = [
+  {v:0, label:"Not at all"},
+  {v:1, label:"Several days"},
+  {v:2, label:"More than half the days"},
+  {v:3, label:"Nearly every day"}
+];
+
+const questions = [
+  ...PHQ9.map((t,i)=>({text:t, part:"Part A · Mood", instruction:"Over the last 2 weeks, how often have you been bothered by:", scale:"phq", index:i})),
+  ...GAD7.map((t,i)=>({text:t, part:"Part B · Anxiety", instruction:"Over the last 2 weeks, how often have you been bothered by:", scale:"gad", index:i})),
+];
+
+let answers = new Array(questions.length).fill(null);
+let current = 0;
+
+function el(id){ return document.getElementById(id); }
+
+function startTest(){
+  el('screen-intro').hidden = true;
+  el('screen-quiz').hidden = false;
+  current = 0;
+  renderQuestion();
+}
+
+function goStart(){
+  answers = new Array(questions.length).fill(null);
+  current = 0;
+  el('screen-results').hidden = true;
+  el('screen-quiz').hidden = true;
+  el('screen-intro').hidden = false;
+}
+
+function renderQuestion(){
+  const q = questions[current];
+  el('q-text').textContent = q.text;
+  el('q-instruction').textContent = q.instruction;
+  el('progress-text').textContent = `Question ${current+1} of ${questions.length}`;
+  el('progress-part').textContent = q.part;
+  el('progress-fill').style.width = ((current)/questions.length*100) + '%';
+  el('btn-back').disabled = current === 0;
+
+  const scaleDiv = el('q-scale');
+  scaleDiv.innerHTML = '';
+  OPTIONS.forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.className = 'step' + (answers[current]===opt.v ? ' selected':'');
+    btn.innerHTML = `<span class="dot"></span><span class="label">${opt.label}</span><span class="num">${opt.v}</span>`;
+    btn.onclick = ()=> selectAnswer(opt.v);
+    scaleDiv.appendChild(btn);
+  });
+
+  const crisisSlot = el('crisis-note-slot');
+  crisisSlot.innerHTML = '';
+  const isSelfHarmQ = q.scale==='phq' && q.index===8;
+  if(isSelfHarmQ && answers[current] !== null && answers[current] > 0){
+    const div = document.createElement('div');
+    div.className = 'crisis-note';
+    div.innerHTML = '<strong>If this is where you are right now:</strong> please reach out to someone today — a helpline, a doctor, or someone you trust. In India, Tele-MANAS is free and confidential: 14416 / 1-800-891-4416.';
+    crisisSlot.appendChild(div);
+  }
+}
+
+function selectAnswer(val){
+  answers[current] = val;
+  renderQuestion();
+  setTimeout(()=>{
+    if(current < questions.length - 1){
+      current++;
+      renderQuestion();
+    } else {
+      showResults();
+    }
+  }, 220);
+}
+
+function goBack(){
+  if(current > 0){ current--; renderQuestion(); }
+}
+
+function showResults(){
+  el('screen-quiz').hidden = true;
+  el('screen-results').hidden = false;
+  el('progress-fill').style.width = '100%';
+
+  const phqScore = answers.slice(0,9).reduce((a,b)=>a+(b||0),0);
+  const gadScore = answers.slice(9,16).reduce((a,b)=>a+(b||0),0);
+  const selfHarm = answers[8] > 0;
+
+  el('phq-score').textContent = `${phqScore} / 27`;
+  el('gad-score').textContent = `${gadScore} / 21`;
+
+  const phqBand = bandFor(phqScore, [
+    [4,'Minimal or no symptoms.', 'var(--teal)'],
+    [9,'Mild symptoms — worth keeping an eye on.', 'var(--teal)'],
+    [14,'Moderate symptoms — a conversation with a professional could help.', 'var(--plum)'],
+    [19,'Moderately severe — talking to a doctor or counselor is genuinely recommended.', 'var(--warn)'],
+    [27,'Severe — please reach out to a mental health professional soon.', 'var(--warn)'],
+  ]);
+  const gadBand = bandFor(gadScore, [
+    [4,'Minimal anxiety.', 'var(--teal)'],
+    [9,'Mild anxiety.', 'var(--teal)'],
+    [14,'Moderate anxiety — a conversation with a professional could help.', 'var(--plum)'],
+    [21,'Severe anxiety — talking to a doctor or counselor is genuinely recommended.', 'var(--warn)'],
+  ]);
+
+  el('phq-band-text').textContent = phqBand.text;
+  el('phq-band-fill').style.width = Math.min(100,(phqScore/27*100))+'%';
+  el('phq-band-fill').style.background = phqBand.color;
+
+  el('gad-band-text').textContent = gadBand.text;
+  el('gad-band-fill').style.width = Math.min(100,(gadScore/21*100))+'%';
+  el('gad-band-fill').style.background = gadBand.color;
+
+  el('results-crisis').hidden = !selfHarm;
+}
+
+function bandFor(score, bands){
+  for(const [max, text, color] of bands){
+    if(score <= max) return {text, color};
+  }
+  return {text:'', color:'var(--teal)'};
+}
+</script>
+
+</body>
+</html>
